@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only --files src/index.ts",
     "build": "tsc && cp /package.json ./dist",
-    "start": "node ./dist/index.js"
+    "start": "node ./dist/index.js",
+    "seed": "ts-node src/seeders/role.seed.ts"
   },
   "author": "",
   "license": "ISC",
@@ -33,6 +34,7 @@
     "@types/passport-google-oauth20": "2.0.16",
     "@types/passport-local": "1.0.38",
     "@types/uuid": "9.0.8",
+    "ts-node": "^10.9.2",
     "ts-node-dev": "2.0.0",
     "typescript": "5.7.2"
   }

@@ -1,9 +1,9 @@
 export const ProviderEnum = {
-    Google: 'google',
-    Facebook: 'facebook',
-    Github: 'github',
-    Email: 'email',
-    Twitter: 'twitter'
+    Google: 'GOOGLE',
+    Facebook: 'FACEBOOK',
+    Github: 'GITHUB',
+    Email: 'EMAIL',
+    Twitter: 'TWITTER'
 }
 
 export type ProviderEnumType = keyof typeof ProviderEnum;

@@ -17,6 +17,6 @@ const roleSchema = new mongoose.Schema<RoleDoc>({
 }, { timestamps: true });
 
 
-const roleModel = mongoose.model<RoleDoc>('Role', roleSchema);
+const RoleModel = mongoose.model<RoleDoc>('Role', roleSchema);
 
-export default roleModel;
+export default RoleModel;

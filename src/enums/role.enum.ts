@@ -1,8 +1,8 @@
 export enum RoleEnum {
-    OWNER = 'owner', // 拥有者
-    ADMIN = 'admin', // 管理员
-    MEMBER = 'member', // 成员
-    GUEST = 'guest', // 访客
+    OWNER = 'OWNER', // 拥有者
+    ADMIN = 'ADMIN', // 管理员
+    MEMBER = 'MEMBER', // 成员
+    GUEST = 'GUEST', // 访客
 }
 
 export enum Permissions {
