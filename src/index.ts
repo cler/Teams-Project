@@ -1,0 +1,43 @@
+import 'dotenv/config'
+import express,{NextFunction,Request,Response} from 'express'
+import cors from 'cors'
+import session from 'cookie-session'
+import config from './config/app-config'
+import connectDB from './config/database-config'
+import { errorHandler } from './middlewares/error-handler.middlewares'
+import { asyncHandler } from './middlewares/async-handler.middlewares'
+
+
+const app = express()
+const BASE_URL = config.BASE_PATH
+
+app.use(express.json())
+app.use(express.urlencoded({extended:true}))
+
+app.use(session({
+    name: 'session',
+    keys: [config.SESSION_SECRET],
+    maxAge: 24 * 60 * 60 * 1000, // 24 hours
+    secure: config.NODE_ENV === 'production',
+    httpOnly: true,
+    sameSite: 'lax',
+}))
+
+app.use(cors({
+    origin: [config.FRONTEND_URL],
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true,
+}))
+
+app.use(errorHandler)
+
+app.get(`${BASE_URL}/health-check`, asyncHandler(async (req: Request, res: Response) => {
+    throw new Error('Test Error Handling');
+    res.status(200).json({status: 'OK', timestamp: new Date().toISOString()});
+}));
+
+app.listen(config.PORT, async () => {
+    console.log(`Server running in ${config.NODE_ENV} mode on port ${config.PORT}`);
+    console.log(`Base URL: ${BASE_URL}`);
+    await connectDB();
+});
