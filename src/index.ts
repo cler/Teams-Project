@@ -6,6 +6,8 @@ import config from './config/app-config'
 import connectDB from './config/database-config'
 import { errorHandler } from './middlewares/error-handler.middlewares'
 import { asyncHandler } from './middlewares/async-handler.middlewares'
+import { BadRequestException } from './utils/appError'
+import { ErrorCodeEnum } from './enums/error-code.enum'
 
 
 const app = express()
@@ -32,7 +34,10 @@ app.use(cors({
 app.use(errorHandler)
 
 app.get(`${BASE_URL}/health-check`, asyncHandler(async (req: Request, res: Response) => {
-    throw new Error('Test Error Handling');
+    throw new BadRequestException(
+      "This is a bad request",
+      ErrorCodeEnum.AUTH_INVALID_TOKEN
+    );
     res.status(200).json({status: 'OK', timestamp: new Date().toISOString()});
 }));
 

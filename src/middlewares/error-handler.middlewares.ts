@@ -1,24 +1,28 @@
 import { ErrorRequestHandler,Request,Response } from "express";
 import { HTTPSTATUS } from "../config/http-config";
+import { AppError } from "../utils/appError";
 
 
-export const errorHandler:ErrorRequestHandler = (err, req: Request, res: Response, next) => {
+export const errorHandler:ErrorRequestHandler = (error, req: Request, res: Response, next) => {
 
-    console.error(`ERROR_PATH:${req.path},Error: ${err}`);
+  console.error(`ERROR_PATH:${req.path},Error: ${error}`);
 
-    if(err instanceof SyntaxError) {
-        return res.status(HTTPSTATUS.BAD_REQUEST).json({
-            message: 'Invalid JSON payload',
-            error: process.env.NODE_ENV === 'production' ? {} : err.stack,
-        });
-    }
-
-
-
-    const statusCode = err.statusCode || HTTPSTATUS.INTERNAL_SERVER_ERROR;
-    const message = err.message || 'Internal Server Error';
-    res.status(statusCode).json({
-        message,
-        error: process.env.NODE_ENV === 'production' ? {} : err.stack,
+  if (error instanceof SyntaxError) {
+    return res.status(HTTPSTATUS.BAD_REQUEST).json({
+      message: "Invalid JSON format. Please check your request body.",
     });
+  }
+
+
+  if (error instanceof AppError) {
+    return res.status(error.statusCode).json({
+      message: error.message,
+      errorCode: error.errorCode,
+    });
+  }
+
+  return res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({
+    message: "Internal Server Error",
+    error: error?.message || "Unknow error occurred",
+  });
 }
