@@ -25,6 +25,6 @@ const accountSchema = new mongoose.Schema<AccountDoc>({
     },
  });
 
-const accountModel = mongoose.model<AccountDoc>('Account', accountSchema);
+const AccountModel = mongoose.model<AccountDoc>('Account', accountSchema);
 
-export default accountModel;
+export default AccountModel;

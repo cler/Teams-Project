@@ -17,5 +17,5 @@ const memberSchema = new mongoose.Schema<MemberDoc>({
     joinedAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 
-const memberModel = mongoose.model<MemberDoc>('Member', memberSchema);
-export default memberModel;
+const MemberModel = mongoose.model<MemberDoc>('Member', memberSchema);
+export default MemberModel;

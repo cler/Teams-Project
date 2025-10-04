@@ -22,6 +22,6 @@ workspaceSchema.methods.resetInviteCode = function() {
     this.inviteCode = generateInviteCode();
 }
 
-const workspaceModel = mongoose.model<WorkspaceDoc>('Workspace', workspaceSchema);
+const WorkspaceModel = mongoose.model<WorkspaceDoc>('Workspace', workspaceSchema);
 
-export default workspaceModel;
+export default WorkspaceModel;

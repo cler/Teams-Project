@@ -45,6 +45,6 @@ userSchema.methods.comparePassword = async function(candidatePassword: string): 
     return isMatch;
 }
 
-const userModel = mongoose.model<UserDoc>('User', userSchema);
+const UserModel = mongoose.model<UserDoc>('User', userSchema);
 
-export default userModel;
+export default UserModel;
