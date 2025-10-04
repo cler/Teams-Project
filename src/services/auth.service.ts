@@ -8,6 +8,9 @@ import { RoleEnum } from '../enums/role.enum';
 import MemberModel from '../models/member.model';
 import { ProviderEnum } from '../enums/provider.enum';
 import { BadRequestException } from '../utils/appError';
+import { loginSchema } from '../validation/auth.validation';
+import e from 'express';
+import { comparePassword } from '../utils/bcrypt';
 
 export const loginOrCreateAccountService = async (data:{
     provider: string,
@@ -136,5 +139,24 @@ export const registerUserService = async (data:{
         throw error;
     }finally {
         session.endSession();
+    }
+}
+
+export const varifyUserService = async (email: string, password:string ) => {
+    loginSchema.parse({email,password}) 
+    const account = await AccountModel.findOne({ provider:ProviderEnum.Email,providerId:email })
+    if(!account){
+        throw new BadRequestException("Invalid email or password")
+    }
+
+    const user = await UserModel.findById(account.userId)
+    if(!user){
+        throw new BadRequestException("Invalid user not found")
+    }
+    const isMatch = await comparePassword(password,user.password || '')
+    if(isMatch){
+        return user.omitPassword()
+    }else {
+        throw new BadRequestException("Invalid email or password")    
     }
 }

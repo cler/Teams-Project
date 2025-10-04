@@ -3,6 +3,8 @@ import appConfig from "../config/app-config";
 import { regSchema } from "../validation/auth.validation";
 import { HTTPSTATUS } from "../config/http-config";
 import { registerUserService } from "../services/auth.service";
+import passport from "passport";
+import { NextFunction } from "express";
 
 export const googleLoginCallback = asyncHandler(async (req,res)=> {
     const currentWorkspace = req.user?.currentWorkspace;
@@ -23,3 +25,39 @@ export const registerController = asyncHandler(async (req,res)=>{
         message:'User create successfully'
     })
 })
+
+
+export const loginController = asyncHandler(
+  async (req, res, next) => {
+    passport.authenticate(
+      "local",
+      (
+        err: Error | null,
+        user: Express.User | false,
+        info: { message: string } | undefined
+      ) => {
+        if (err) {
+          return next(err);
+        }
+
+        if (!user) {
+          return res.status(HTTPSTATUS.UNAUTHORIZED).json({
+            message: info?.message || "Invalid email or password",
+          });
+        }
+
+        req.logIn(user, (err) => {
+          if (err) {
+            return next(err);
+          }
+
+          return res.status(HTTPSTATUS.OK).json({
+            message: "Logged in successfully",
+            user,
+          });
+        });
+      }
+    )(req, res, next);
+  }
+);
+
