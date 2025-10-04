@@ -1,5 +1,6 @@
 import { HTTPSTATUS } from "../config/http-config";
 import { asyncHandler } from "../middlewares/async-handler.middlewares";
+import { getCurrentUserService } from "../services/user.service";
 
 export const getCurrentUserController = asyncHandler(
     async (req,res)=>{
