@@ -13,6 +13,7 @@ import passport from 'passport'
 import authRoute from './routes/auth.route'
 import userRoute from './routes/user.route'
 import { isAuth } from './middlewares/isAuth.middlewares'
+import workspaceRoute from './routes/workspace.route'
 
 const app = express()
 const BASE_URL = config.BASE_PATH
@@ -40,6 +41,7 @@ app.use(cors({
 
 app.use(BASE_URL + '/auth', authRoute)
 app.use(BASE_URL + '/user', isAuth, userRoute)
+app.use(BASE_URL + '/workspace', workspaceRoute) // todo isAuth
 app.use(errorHandler)
 
 app.get(`${BASE_URL}/health-check`, asyncHandler(async (req: Request, res: Response) => {
