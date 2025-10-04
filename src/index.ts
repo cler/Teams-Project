@@ -8,7 +8,9 @@ import { errorHandler } from './middlewares/error-handler.middlewares'
 import { asyncHandler } from './middlewares/async-handler.middlewares'
 import { BadRequestException } from './utils/appError'
 import { ErrorCodeEnum } from './enums/error-code.enum'
-
+import './config/passport-config' // 初始化passport配置
+import passport from 'passport'
+import authRoute from './routes/auth.route'
 
 const app = express()
 const BASE_URL = config.BASE_PATH
@@ -25,6 +27,9 @@ app.use(session({
     sameSite: 'lax',
 }))
 
+app.use(passport.initialize());
+app.use(passport.session());
+
 app.use(cors({
     origin: [config.FRONTEND_URL],
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
@@ -32,6 +37,7 @@ app.use(cors({
 }))
 
 app.use(errorHandler)
+app.use(BASE_URL + '/auth', authRoute)
 
 app.get(`${BASE_URL}/health-check`, asyncHandler(async (req: Request, res: Response) => {
     throw new BadRequestException(
