@@ -36,8 +36,8 @@ app.use(cors({
     credentials: true,
 }))
 
-app.use(errorHandler)
 app.use(BASE_URL + '/auth', authRoute)
+app.use(errorHandler)
 
 app.get(`${BASE_URL}/health-check`, asyncHandler(async (req: Request, res: Response) => {
     throw new BadRequestException(
