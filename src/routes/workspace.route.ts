@@ -1,8 +1,11 @@
 import { Router } from 'express'
-import { createWorkspaceController } from '../controllers/workspace.controller'
+import { createWorkspaceController, getAllWorkspaceUserIsMemberController, getWorkspaceByIdController } from '../controllers/workspace.controller'
 
 const workspaceRoute = Router()
 
 workspaceRoute.post("/create/new",createWorkspaceController)
+workspaceRoute.get("/all",getAllWorkspaceUserIsMemberController)
+workspaceRoute.get("/:id",getWorkspaceByIdController)
+
 
 export default workspaceRoute

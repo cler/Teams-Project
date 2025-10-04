@@ -15,3 +15,7 @@ export const updateWorkspaceSchema = z.object({
     name:nameSchema,
     description:descSchema
 })
+
+export const workspaceIdSchema = z.string().trim().min(1,{
+    message: 'Workspace ID is Required'
+})

@@ -4,6 +4,7 @@ import RoleModel from "../models/role.model"
 import UserModel from "../models/user.model"
 import WorkspaceModel from "../models/workspace.model"
 import MemberModel from "../models/member.model"
+import { BadRequestException } from "../utils/appError"
 
 
 export const createWorkspaceService = async (data:{
@@ -52,4 +53,34 @@ export const createWorkspaceService = async (data:{
         session.endSession()
     }
 
+}
+
+
+export const getAllWorkspaceUserIsMemberService = async (userId:string) => {
+    const members = await MemberModel.find({userId:new mongoose.Types.ObjectId(userId)}).populate('workspaceId').exec()
+
+    const workspaces = members.map(member => {
+        return member.workspaceId
+    })
+
+    return workspaces
+}
+
+export const getWorkspaceByIdService = async (workspaceId:string) => {
+    
+    const workspace = await WorkspaceModel.findById(workspaceId).exec()
+    if(!workspace){
+        throw new BadRequestException('workspace not found')
+    }    
+
+    const member = await MemberModel.find({workspaceId}).populate('role')
+
+    const workspaceData = {
+        ...workspace.toObject(),
+        members: member
+    }
+
+    return {
+        workspace: workspaceData
+    }
 }

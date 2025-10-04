@@ -41,7 +41,7 @@ app.use(cors({
 
 app.use(BASE_URL + '/auth', authRoute)
 app.use(BASE_URL + '/user', isAuth, userRoute)
-app.use(BASE_URL + '/workspace', workspaceRoute) // todo isAuth
+app.use(BASE_URL + '/workspace',isAuth, workspaceRoute) // todo isAuth
 app.use(errorHandler)
 
 app.get(`${BASE_URL}/health-check`, asyncHandler(async (req: Request, res: Response) => {
