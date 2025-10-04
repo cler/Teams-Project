@@ -5,6 +5,7 @@ import { HTTPSTATUS } from "../config/http-config";
 import { registerUserService } from "../services/auth.service";
 import passport from "passport";
 import { NextFunction } from "express";
+import { error } from "console";
 
 export const googleLoginCallback = asyncHandler(async (req,res)=> {
     const currentWorkspace = req.user?.currentWorkspace;
@@ -61,3 +62,21 @@ export const loginController = asyncHandler(
   }
 );
 
+
+export const logOutController = asyncHandler(
+    async (req,res)=>{
+        req.logOut((err)=>{
+            if(err){
+                console.error("Logout Error:",err)
+            }
+            return res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({
+                error:"Failed LogOut"
+            })
+        })
+
+        req.session = null
+        return res.status(HTTPSTATUS.OK).json({
+            message:"Successfully Logout"
+        })
+    }
+)
