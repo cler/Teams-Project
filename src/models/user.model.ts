@@ -18,7 +18,7 @@ export interface UserDoc extends Document {
 const userSchema = new Schema<UserDoc>({
     name: { type: String, required: false,trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    password: { type: String, required: false },
+    password: { type: String, required: false, select: false },
     profilePicture: { type: String, default: null },
     isActive: { type: Boolean, default: true },
     lastLogin: { type: Date, default: null },

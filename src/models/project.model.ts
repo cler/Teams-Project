@@ -19,6 +19,6 @@ const projectSchema = new mongoose.Schema<ProjectDoc>({
     createBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
 }, { timestamps: true });
 
-const projectModel = mongoose.model<ProjectDoc>('Project', projectSchema);
+const ProjectModel = mongoose.model<ProjectDoc>('Project', projectSchema);
 
-export default projectModel;
+export default ProjectModel;

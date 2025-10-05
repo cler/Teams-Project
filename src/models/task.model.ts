@@ -30,6 +30,6 @@ const taskSchema = new mongoose.Schema<TaskDoc>({
     assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
 }, { timestamps: true });
 
-const taskModel = mongoose.model<TaskDoc>('Task', taskSchema);
+const TaskModel = mongoose.model<TaskDoc>('Task', taskSchema);
 
-export default taskModel;
+export default TaskModel;

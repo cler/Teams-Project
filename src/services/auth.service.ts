@@ -149,7 +149,7 @@ export const varifyUserService = async (email: string, password:string ) => {
         throw new BadRequestException("Invalid email or password")
     }
 
-    const user = await UserModel.findById(account.userId)
+    const user = await UserModel.findById(account.userId).select('+password')
     if(!user){
         throw new BadRequestException("Invalid user not found")
     }
