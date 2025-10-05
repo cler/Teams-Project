@@ -16,6 +16,7 @@ import { isAuth } from './middlewares/isAuth.middlewares'
 import workspaceRoute from './routes/workspace.route'
 import projectRouter from './routes/project.route'
 import taskRouter from './routes/task.route'
+import memberRoutes from './routes/member.route'
 
 const app = express()
 const BASE_URL = config.BASE_PATH
@@ -46,6 +47,7 @@ app.use(BASE_URL + '/user', isAuth, userRoute)
 app.use(BASE_URL + '/workspace',isAuth, workspaceRoute) // todo isAuth
 app.use(BASE_URL + "/project",isAuth,projectRouter)
 app.use(BASE_URL + "/task",isAuth,taskRouter)
+app.use(BASE_URL + "/member",isAuth,memberRoutes)
 app.use(errorHandler)
 
 app.get(`${BASE_URL}/health-check`, asyncHandler(async (req: Request, res: Response) => {
