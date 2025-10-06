@@ -8,5 +8,5 @@ export const getCurrentUserService = async (userId:string) => {
         throw new BadRequestException("User not found")
     }
 
-    return { user }
+    return user
 }
