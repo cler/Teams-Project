@@ -34,7 +34,7 @@ export function WorkspaceSwitcher() {
   const [activeWorkspace, setActiveWorkspace] = React.useState<WorkspaceType>();
 
   const { data, isPending } = useQuery({
-    queryKey: ["useWorkspaces"],
+    queryKey: ["userWorkspaces"],
     queryFn: getAllWorkspacesUserIsMemberQueryFn,
     staleTime: 1,
     refetchOnMount: true,

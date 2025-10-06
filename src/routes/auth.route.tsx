@@ -18,7 +18,7 @@ const AuthRoute = () => {
     return <Outlet />;
   }
 
-  return <Navigate to={`/workspace/${user?.currentWorkspace}`} />;
+  return <Navigate to={`/workspace/${user?.currentWorkspace._id}`} />;
 };
 
 export default AuthRoute;
