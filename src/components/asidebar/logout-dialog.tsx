@@ -26,11 +26,11 @@ const LogoutDialog = (props: {
   const {mutate:logout,isPending} = useMutation({
     mutationFn: logoutMutationFn,
     onSuccess: () => {
-      queryClient.resetQueries({
+      queryClient.removeQueries({
         queryKey: ["authUser"],
       });
-      setIsOpen(false);
       navigate("/");
+      setIsOpen(false);
     },
     onError: (err) => {
       toast({
