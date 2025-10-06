@@ -1,9 +1,15 @@
 import { createContext, useContext, useEffect } from "react";
 import useWorkspaceId from "@/hooks/use-workspace-id";
+import useAuth from "@/hooks/api/use-auth";
+import { UserType } from "@/types/api.type";
 
 // Define the context shape
 type AuthContextType = {
-  workspaceId: string;
+  user: UserType
+  error: unknown
+  isLoading: boolean
+  isFetched: boolean
+  refetch: () => void
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -12,14 +18,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   //const navigate = useNavigate();
-  const workspaceId = useWorkspaceId();
 
+  const {
+    data,
+    error,
+    isLoading,
+    isFetched,
+    refetch
+  } = useAuth();
+
+  const user = data?.user as UserType;
   useEffect(() => {});
 
   return (
     <AuthContext.Provider
       value={{
-        workspaceId,
+        user,
+        error,
+        isLoading,
+        isFetched,
+        refetch
       }}
     >
       {children}
