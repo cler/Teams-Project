@@ -48,12 +48,12 @@ export const createWorkspaceService = async (data:{
         
         await session.commitTransaction()
         return workspace
-    }catch (err) {
+    } catch (err) {
         await session.abortTransaction()
-        console.log('create workspace err:',err)
+        console.log('create workspace err:', err)
         throw err
-    }finally {
-        session.endSession()
+    } finally {
+        await session.endSession()  // ✅ 添加 await
     }
 
 }
@@ -173,9 +173,7 @@ export const deleteWorkspaceService = async (workspaceId:string,userId:string) =
     try {
         session.startTransaction()
         const workspace = await WorkspaceModel.findById(workspaceId).session(session);
-
-        const user = await UserModel.findById(userId).session(session)
-
+        
         if (!workspace) {
             throw new NotFoundException("Workspace not found");
         }
@@ -184,6 +182,18 @@ export const deleteWorkspaceService = async (workspaceId:string,userId:string) =
             throw new BadRequestException('You are not the owner of this workspace')
         }
 
+        // ✅ 在事务中统计工作空间数量
+        const WorkspaceCount = await WorkspaceModel.countDocuments({
+            owner: userId
+        }).session(session);
+
+        if(WorkspaceCount === 1){
+            throw new BadRequestException('You cannot delete the last workspace')
+        }
+
+        const user = await UserModel.findById(userId).session(session)
+
+        // 删除所有相关数据
         await Promise.all([
             MemberModel.deleteMany({workspaceId}, {session}),
             TaskModel.deleteMany({workspace: workspaceId}, {session}),
@@ -206,9 +216,9 @@ export const deleteWorkspaceService = async (workspaceId:string,userId:string) =
         }
     }catch (err) {
         console.error('delete workspace err:',err)
-        session.abortTransaction()
+        await session.abortTransaction()
         throw err
     }finally {
-        session.endSession()
+        await session.endSession()
     }
 }

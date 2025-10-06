@@ -45,12 +45,12 @@ export const getWorkspaceByIdController = asyncHandler(
 
         await getMemberRoleByWorkspaceIdService(userid,workspaceId)
 
-        const workspace = await getWorkspaceByIdService(workspaceId)
+        const {workspace} = await getWorkspaceByIdService(workspaceId)
 
         
         return res.status(HTTPSTATUS.OK).json({
             message:'get workspace by id successFully',
-            workspace: workspace
+            workspace
         })
     }
 )
