@@ -14,7 +14,7 @@ export const googleLoginCallback = asyncHandler(async (req,res)=> {
         return res.redirect(`${appConfig.FRONTEND_GOOGLE_CALLBACK_URL}?status=failed`);
     }
 
-    return res.redirect(`${appConfig.FRONTEND_URL}/workspaces/${currentWorkspace}`);
+    return res.redirect(`${appConfig.FRONTEND_URL}/workspace/${currentWorkspace}`);
 })
 
 
