@@ -64,19 +64,20 @@ export const loginController = asyncHandler(
 
 
 export const logOutController = asyncHandler(
-    async (req,res)=>{
-        req.logOut((err)=>{
-            if(err){
-                console.error("Logout Error:",err)
-            }
-            return res.status(HTTPSTATUS.INTERNAL_SERVER_ERROR).json({
-                error:"Failed LogOut"
-            })
-        })
+  async (req, res) => {
+    req.logout((err) => {
+      if (err) {
+        console.error("Logout error:", err);
+        return res
+          .status(HTTPSTATUS.INTERNAL_SERVER_ERROR)
+          .json({ error: "Failed to log out" });
+      }
+    });
 
-        req.session = null
-        return res.status(HTTPSTATUS.OK).json({
-            message:"Successfully Logout"
-        })
-    }
-)
+    console.log('logout success2')
+    req.session = null;
+    return res
+      .status(HTTPSTATUS.OK)
+      .json({ message: "Logged out successfully" });
+  }
+);
