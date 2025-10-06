@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -21,8 +21,30 @@ import {
 import { Input } from "@/components/ui/input";
 import Logo from "@/components/logo";
 import GoogleOauthButton from "@/components/auth/google-oauth-button";
+import { useMutation } from "@tanstack/react-query";
+import { registerMutationFn } from "@/lib/api";
+import { toast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
 
 const SignUp = () => {
+
+  const navigate = useNavigate();
+
+  const {isPending, mutate} = useMutation({
+    mutationFn: registerMutationFn,
+    onSuccess: () => {
+      navigate("/");
+    },
+    onError: (error) => {
+      toast({
+        title: "Register Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
+
   const formSchema = z.object({
     name: z.string().trim().min(1, {
       message: "Name is required",
@@ -45,7 +67,8 @@ const SignUp = () => {
   });
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    console.log(values);
+    if(isPending) return;
+    mutate(values);
   };
 
   return (
@@ -145,8 +168,8 @@ const SignUp = () => {
                           )}
                         />
                       </div>
-                      <Button type="submit" className="w-full">
-                        Sign up
+                      <Button type="submit" className="w-full" disabled={isPending}>
+                        {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sign up"}
                       </Button>
                     </div>
                     <div className="text-center text-sm">

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -21,8 +21,33 @@ import {
 import { Input } from "@/components/ui/input";
 import Logo from "@/components/logo";
 import GoogleOauthButton from "@/components/auth/google-oauth-button";
+import { useMutation } from "@tanstack/react-query";
+import { loginMutationFn } from "@/lib/api";
+import { toast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
 
 const SignIn = () => {
+
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnUrl = searchParams.get("returnUrl");
+
+  const {isPending, mutate} = useMutation({
+    mutationFn: loginMutationFn,
+    onSuccess: (data) => {
+      const user = data.user;
+      const decodeUrl = returnUrl ? decodeURIComponent(returnUrl) : `/workspace/${user.workspace}`;
+      navigate(`${decodeUrl}`);
+    },
+    onError: (error) => {
+      toast({
+        title: "Login Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  })
+
   const formSchema = z.object({
     email: z.string().trim().email("Invalid email address").min(1, {
       message: "Workspace name is required",
@@ -41,7 +66,8 @@ const SignIn = () => {
   });
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    console.log(values);
+      if(isPending) return;
+      mutate(values);
   };
 
   return (
@@ -127,8 +153,8 @@ const SignIn = () => {
                           )}
                         />
                       </div>
-                      <Button type="submit" className="w-full">
-                        Login
+                      <Button type="submit" className="w-full" disabled={isPending}>
+                        {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Login"}
                       </Button>
                     </div>
                     <div className="text-center text-sm">
