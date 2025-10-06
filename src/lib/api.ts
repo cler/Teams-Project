@@ -46,7 +46,15 @@ export const getAllWorkspacesUserIsMemberQueryFn = async ():Promise<AllWorkspace
   return response.data;
 };
 
-export const getWorkspaceAnalyticsQueryFn = async () => {};
+export const getWorkspaceAnalyticsQueryFn = async (workspaceId:string):Promise<{
+  totalTasks: number;
+  overdueTasks: number;
+  completedTasks: number;
+  inProgressTasks: number;
+}> => {
+  const response = await API.get(`/workspace/analytics/${workspaceId}`);
+  return response.data;
+};
 
 export const changeWorkspaceMemberRoleMutationFn = async () => {};
 

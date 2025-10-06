@@ -1,30 +1,48 @@
+import { useAuthContext } from "@/context/auth-provider";
 import AnalyticsCard from "./common/analytics-card";
+import { getWorkspaceAnalyticsQueryFn } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
 
 const WorkspaceAnalytics = () => {
+
+  const {workspace} = useAuthContext()
+
+  const {data, isLoading} = useQuery({
+    queryKey: ["workspace-analytics", workspace?._id],
+    queryFn: () => getWorkspaceAnalyticsQueryFn(workspace?._id),
+    enabled: !!workspace?._id,
+    staleTime: 0
+  })
+
   const workspaceList = [
     {
       id: "total-task",
       title: "Total Task",
-      value: 20,
+      value: data?.totalTasks || 0,
     },
     {
       id: "overdue-task",
       title: "Overdue Task",
-      value: 0,
+      value: data?.overdueTasks || 0,
     },
     {
       id: "completed-task",
       title: "Completed Task",
-      value: 4,
+      value: data?.completedTasks || 0,
     },
+    {
+      id: "in-progress-task",
+      title: "In Progress Task",
+      value: data?.inProgressTasks || 0,
+    }
   ];
 
   return (
-    <div className="grid gap-4 md:gap-5 lg:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-4 md:gap-5 lg:grid-cols-2 xl:grid-cols-4">
       {workspaceList?.map((v) => (
         <AnalyticsCard
           key={v.id}
-          isLoading={false}
+          isLoading={isLoading}
           title={v.title}
           value={v.value}
         />
