@@ -68,7 +68,10 @@ export const deleteWorkspaceMutationFn = async (workspaceId:string):Promise<{
 
 //*******MEMBER ****************
 
-export const invitedUserJoinWorkspaceMutationFn = async () => {};
+export const invitedUserJoinWorkspaceMutationFn = async (inviteCode:string) => {
+  const response = await API.post(`/member/invite/workspace/${inviteCode}/join`);
+  return response.data;
+};
 
 //********* */
 //********* PROJECTS
