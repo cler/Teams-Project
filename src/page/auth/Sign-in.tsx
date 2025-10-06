@@ -36,7 +36,8 @@ const SignIn = () => {
     mutationFn: loginMutationFn,
     onSuccess: (data) => {
       const user = data.user;
-      const decodeUrl = returnUrl ? decodeURIComponent(returnUrl) : `/workspace/${user.workspace}`;
+      console.log("sign-in user:",user);
+      const decodeUrl = returnUrl ? decodeURIComponent(returnUrl) : `/workspace/${user.currentWorkspace}`;
       navigate(`${decodeUrl}`);
     },
     onError: (error) => {
