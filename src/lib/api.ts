@@ -1,5 +1,5 @@
 import API from "./axios-client";
-import { AllWorkspaceResponseType, CurrentUserResponseType, loginType, registerType } from "@/types/api.type";
+import { AllWorkspaceResponseType, CreateWorkspaceResponseType, CreateWorkspaceType, CurrentUserResponseType, loginType, registerType, WorkspaceByIdResponseType } from "@/types/api.type";
 
 export const loginMutationFn = async (data:loginType) => {
   const response = await API.post(`/auth/login`, data);
@@ -25,11 +25,17 @@ export const getCurrentUserQueryFn =
 //********* WORKSPACE ****************
 //************* */
 
-export const createWorkspaceMutationFn = async () => {};
+export const createWorkspaceMutationFn = async (create:CreateWorkspaceType):Promise<CreateWorkspaceResponseType> => {
+  const response = await API.post(`/workspace/create/new`, create);
+  return response.data;
+};
 
 export const editWorkspaceMutationFn = async () => {};
 
-export const getWorkspaceByIdQueryFn = async () => {};
+export const getWorkspaceByIdQueryFn = async (workspaceId:string):Promise<WorkspaceByIdResponseType> => {
+  const response = await API.get(`/workspace/${workspaceId}`);
+  return response.data;
+};
 
 export const getAllWorkspacesUserIsMemberQueryFn = async ():Promise<AllWorkspaceResponseType> => {
   const response = await API.get(`/workspace/all`);

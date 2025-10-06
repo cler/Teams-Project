@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect } from "react";
 import useWorkspaceId from "@/hooks/use-workspace-id";
 import useAuth from "@/hooks/api/use-auth";
-import { UserType } from "@/types/api.type";
+import { UserType, WorkspaceType } from "@/types/api.type";
+import useGetWorkspaceQuery from "@/hooks/api/use-get-workspace";
+import { useNavigate } from "react-router-dom";
 
 // Define the context shape
 type AuthContextType = {
@@ -9,6 +11,11 @@ type AuthContextType = {
   error: unknown
   isLoading: boolean
   isFetched: boolean
+  workspace: WorkspaceType
+  isLoadingWorkspace: boolean
+  isFetchedWorkspace: boolean
+  errorWorkspace: unknown
+  refetchWorkspace: () => void
   refetch: () => void
 };
 
@@ -17,7 +24,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  //const navigate = useNavigate();
 
   const {
     data,
@@ -26,9 +32,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     isFetched,
     refetch
   } = useAuth();
+  const navigate = useNavigate();
+  const workspaceId = useWorkspaceId();
+  const {
+    data:workspaceData,
+    isLoading:isLoadingWorkspace,
+    isFetched:isFetchedWorkspace,
+    error:errorWorkspace,
+    refetch:refetchWorkspace
+  } = useGetWorkspaceQuery(workspaceId);
+
+  const workspace = workspaceData?.workspace as WorkspaceType;
 
   const user = data?.user as UserType;
-  useEffect(() => {});
+  useEffect(() => {
+    if (errorWorkspace) {
+      if (errorWorkspace?.errorCode === "ACCESS_UNAUTHORIZED") {
+        navigate("/"); // Redirect if the user is not a member of the workspace
+      }
+    }
+  }, [navigate, errorWorkspace]);
 
   return (
     <AuthContext.Provider
@@ -37,7 +60,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         error,
         isLoading,
         isFetched,
-        refetch
+        refetch,
+        workspace,
+        isLoadingWorkspace,
+        isFetchedWorkspace,
+        errorWorkspace,
+        refetchWorkspace
       }}
     >
       {children}
@@ -47,6 +75,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const useAuthContext = () => {
+  
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error("useCurrentUserContext must be used within a AuthProvider");
