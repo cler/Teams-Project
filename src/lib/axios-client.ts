@@ -18,6 +18,10 @@ API.interceptors.response.use(
   async (error) => {
     const { data, status } = error.response;
 
+    if(data){
+      return Promise.reject(data)
+    }
+
     if(data.error === "ACCESS_UNAUTHORIZED") {
       window.location.href = "/";
       return;
