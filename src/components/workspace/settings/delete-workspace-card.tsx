@@ -1,13 +1,50 @@
 import { ConfirmDialog } from "@/components/resuable/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { useAuthContext } from "@/context/auth-provider";
 import useConfirmDialog from "@/hooks/use-confirm-dialog";
+import { toast } from "@/hooks/use-toast";
+import { deleteWorkspaceMutationFn } from "@/lib/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Loader } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const DeleteWorkspaceCard = () => {
   const { open, onOpenDialog, onCloseDialog } = useConfirmDialog();
 
-  const isPending = false;
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const {workspace} = useAuthContext()
 
-  const handleConfirm = () => {};
+  const {mutate, isPending} = useMutation({
+    mutationFn: deleteWorkspaceMutationFn,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["userWorkspaces"] })
+      navigate(`/workspace/${data.currentWorkspace}`)
+      setTimeout(() => {
+        onCloseDialog()
+      }, 1000)
+      toast({
+        title: "Success",
+        description: "Workspace deleted successfully",
+        variant: "success",
+      })
+    },
+    onError: (error) => {
+      console.log("error:",error)
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      })
+    }
+  })
+
+
+  const handleConfirm = () => {
+    if (!workspace?._id) return;
+    if(isPending) return;
+    mutate(workspace._id);
+  };
   return (
     <>
       <div className="w-full">
@@ -33,8 +70,9 @@ const DeleteWorkspaceCard = () => {
             className="shrink-0 flex place-self-end h-[40px]"
             variant="destructive"
             onClick={onOpenDialog}
+            disabled={isPending}
           >
-            Delete Workspace
+            {isPending ? <Loader className="animate-spin" /> : "Delete Workspace"}
           </Button>
         </div>
       </div>

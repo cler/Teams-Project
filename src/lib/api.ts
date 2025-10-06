@@ -1,5 +1,5 @@
 import API from "./axios-client";
-import { AllWorkspaceResponseType, CreateWorkspaceResponseType, CreateWorkspaceType, CurrentUserResponseType, loginType, registerType, WorkspaceByIdResponseType } from "@/types/api.type";
+import { AllWorkspaceResponseType, CreateWorkspaceResponseType, CreateWorkspaceType, CurrentUserResponseType, EditWorkspaceType, loginType, registerType, WorkspaceByIdResponseType } from "@/types/api.type";
 
 export const loginMutationFn = async (data:loginType) => {
   const response = await API.post(`/auth/login`, data);
@@ -30,7 +30,11 @@ export const createWorkspaceMutationFn = async (create:CreateWorkspaceType):Prom
   return response.data;
 };
 
-export const editWorkspaceMutationFn = async () => {};
+export const editWorkspaceMutationFn = async (payload: EditWorkspaceType) => {
+  const { workspaceId, data } = payload;
+  const response = await API.put(`/workspace/update/${workspaceId}`, data);
+  return response.data;
+};
 
 export const getWorkspaceByIdQueryFn = async (workspaceId:string):Promise<WorkspaceByIdResponseType> => {
   const response = await API.get(`/workspace/${workspaceId}`);
@@ -46,7 +50,13 @@ export const getWorkspaceAnalyticsQueryFn = async () => {};
 
 export const changeWorkspaceMemberRoleMutationFn = async () => {};
 
-export const deleteWorkspaceMutationFn = async () => {};
+export const deleteWorkspaceMutationFn = async (workspaceId:string):Promise<{
+  message: string;
+  currentWorkspace:string
+}> => {
+  const response = await API.delete(`/workspace/delete/${workspaceId}`);
+  return response.data;
+};
 
 //*******MEMBER ****************
 
