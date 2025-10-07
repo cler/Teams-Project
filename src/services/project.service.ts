@@ -87,7 +87,7 @@ export const getProjectByIdAndWorkspaceIdService = async (
       );
     }
   
-    return { project };
+    return project;
   };
 
 
