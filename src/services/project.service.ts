@@ -39,6 +39,9 @@ export const getProjectInWorkspaceService = async (
         createdAt:-1
     })
 
+    console.log("totalCount:", totalCount);
+    console.log("pageSize:", pageSize);
+
     const totalPages = Math.ceil(totalCount / pageSize)
 
     return {

@@ -13,7 +13,7 @@ export interface ProjectDoc extends Document {
 
 const projectSchema = new mongoose.Schema<ProjectDoc>({
     name: { type: String, required: true,trim:true, },
-    description: { type: String, default: '',trim:true,required:true },
+    description: { type: String, default: '',trim:true },
     emoji: { type: String, required: true, default: '📁',trim:true },
     workspaceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Workspace', required: true },
     createBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },

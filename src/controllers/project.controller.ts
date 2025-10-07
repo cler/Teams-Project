@@ -30,19 +30,26 @@ export const createProjectController = asyncHandler(async (req,res)=>{
 
 export const getProjectInWorkspaceController = asyncHandler(async (req,res)=>{
   const workspaceId = workspaceIdSchema.parse(req.params.workspaceId)
-  const page = pageSchema.parse(req.params)
-
+  const page = pageSchema.parse(req.query)
+    
   const userId = req.user?._id
   const { roleName } = await getMemberRoleByWorkspaceIdService(userId,workspaceId)
   roleGuard(roleName,[Permissions.VIEW_ONLY])
+
+  const { pageSize, pageNumber } = page
 
   const { projects, totalPages, totalCount, skip } = await getProjectInWorkspaceService(workspaceId,page.pageSize,page.pageNumber)
   return res.status(HTTPSTATUS.OK).json({
     message: "Projects fetched successfully",
     projects,
-    totalPages,
-    totalCount,
-    skip
+    pagination: {
+        totalCount,
+        pageSize,
+        pageNumber,
+        totalPages,
+        skip,
+        limit: pageSize,
+    },
   })
 
 })
