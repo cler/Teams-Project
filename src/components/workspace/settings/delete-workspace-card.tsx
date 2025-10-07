@@ -1,5 +1,7 @@
 import { ConfirmDialog } from "@/components/resuable/confirm-dialog";
+import PermissionsGuard from "@/components/resuable/permission-guard";
 import { Button } from "@/components/ui/button";
+import { Permissions } from "@/constant";
 import { useAuthContext } from "@/context/auth-provider";
 import useConfirmDialog from "@/hooks/use-confirm-dialog";
 import { toast } from "@/hooks/use-toast";
@@ -46,7 +48,7 @@ const DeleteWorkspaceCard = () => {
     mutate(workspace._id);
   };
   return (
-    <>
+    <PermissionsGuard requiredPermission={Permissions.DELETE_WORKSPACE}>
       <div className="w-full">
         <div className="mb-5 border-b">
           <h1
@@ -87,7 +89,7 @@ const DeleteWorkspaceCard = () => {
         confirmText="Delete"
         cancelText="Cancel"
       />
-    </>
+    </PermissionsGuard>
   );
 };
 
