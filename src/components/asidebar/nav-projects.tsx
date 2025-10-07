@@ -28,16 +28,20 @@ import { useState } from "react";
 import useGetProjectInWorkspaceQuery from "@/hooks/api/use-get-projects";
 import { PaginationType } from "@/types/api.type";
 import PermissionsGuard from "../resuable/permission-guard";
+import { deleteProjectMutationFn } from "@/lib/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export function NavProjects() {
   const navigate = useNavigate();
   const location = useLocation();
   const pathname = location.pathname;
+  const queryClient = useQueryClient();
 
   const { onOpen } = useCreateProjectDialog();
   const { context, open, onOpenDialog, onCloseDialog } = useConfirmDialog();
 
   const workspaceId = useWorkspaceId();
+  console.log("workspaceId:", workspaceId);
   const { hasPermission } = useAuthContext();
   const { isMobile } = useSidebar();
 
@@ -49,12 +53,34 @@ export function NavProjects() {
     pageSize,
   })
 
+  const { mutate, isPending: isLoading } = useMutation({
+    mutationFn: deleteProjectMutationFn,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: ["allprojects", workspaceId],
+      });
+      toast({
+        title: "Success",
+        description: data.message,
+        variant: "success",
+      });
+
+      navigate(`/workspace/${workspaceId}`);
+      setTimeout(() => onCloseDialog(), 100);
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
 
   const projects = data?.projects;
   const pagination = data?.pagination || ({} as PaginationType);
   const hasMore = pagination.totalPages > pageNumber;
-  console.log("hasMore:", hasMore);
-  console.log("pagination:", pagination);
 
   const fetchNextPage = () => {
     if(!hasMore||isFetching) return;
@@ -74,7 +100,11 @@ export function NavProjects() {
   };
 
   const handleConfirm = () => {
-    
+    if(!context) return;
+    mutate({
+      workspaceId,
+      projectId: context?._id,
+    })
   };
   return (
     <>
@@ -170,7 +200,7 @@ export function NavProjects() {
 
       <ConfirmDialog
         isOpen={open}
-        isLoading={false}
+        isLoading={isLoading}
         onClose={onCloseDialog}
         onConfirm={handleConfirm}
         title="Delete Project"
