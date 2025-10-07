@@ -19,9 +19,45 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useState } from "react";
+import useWorkspaceId from "@/hooks/use-workspace-id";
+import { createProjectMutationFn } from "@/lib/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { error } from 'console';
+import { toast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 
-export default function CreateProjectForm() {
+export default function CreateProjectForm({onClose}:{onClose:()=>void}) {
   const [emoji, setEmoji] = useState("📊");
+
+  const workspaceId = useWorkspaceId();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: createProjectMutationFn,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: ["allprojects", workspaceId],
+      });
+      toast({
+        title: "Project created successfully",
+        variant: "success",
+      });
+      navigate(`/workspace/${workspaceId}/project/${data.project._id}`);
+      setTimeout(() => {
+        onClose();
+      }, 500);
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to create project",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+
 
   const formSchema = z.object({
     name: z.string().trim().min(1, {
@@ -43,7 +79,16 @@ export default function CreateProjectForm() {
   };
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    console.log(values);
+    if(isPending){
+      return;
+    }
+    mutate({workspaceId,
+      data:{
+        emoji,
+        ...values
+      }
+    })
+
   };
 
   return (

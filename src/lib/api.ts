@@ -1,5 +1,5 @@
 import API from "./axios-client";
-import { AllMembersInWorkspaceResponseType, AllWorkspaceResponseType, ChangeWorkspaceMemberRoleType, CreateWorkspaceResponseType, CreateWorkspaceType, CurrentUserResponseType, EditWorkspaceType, loginType, registerType, WorkspaceByIdResponseType } from "@/types/api.type";
+import { AllMembersInWorkspaceResponseType, AllProjectPayloadType, AllProjectResponseType, AllWorkspaceResponseType, ChangeWorkspaceMemberRoleType, CreateProjectPayloadType, CreateWorkspaceResponseType, CreateWorkspaceType, CurrentUserResponseType, EditWorkspaceType, loginType, ProjectResponseType, registerType, WorkspaceByIdResponseType } from "@/types/api.type";
 
 export const loginMutationFn = async (data:loginType) => {
   const response = await API.post(`/auth/login`, data);
@@ -85,11 +85,24 @@ export const invitedUserJoinWorkspaceMutationFn = async (inviteCode:string) => {
 
 //********* */
 //********* PROJECTS
-export const createProjectMutationFn = async () => {};
+export const createProjectMutationFn = async ({
+  workspaceId,
+  data
+}:CreateProjectPayloadType):Promise<ProjectResponseType> => {
+  const response = await API.post(`/project/workspace/${workspaceId}/create`, data);
+  return response.data;
+};
 
 export const editProjectMutationFn = async () => {};
 
-export const getProjectsInWorkspaceQueryFn = async () => {};
+export const getProjectsInWorkspaceQueryFn = async ({
+  workspaceId,
+  pageSize,
+  pageNumber,
+}:AllProjectPayloadType):Promise<AllProjectResponseType> => {
+  const response = await API.get(`/project/workspace/${workspaceId}/all?pageSize=${pageSize}&pageNumber=${pageNumber}`);
+  return response.data;
+};
 
 export const getProjectByIdQueryFn = async () => {};
 

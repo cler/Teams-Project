@@ -1,4 +1,4 @@
-import { ArrowRight, Folder, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Folder, Loader, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   DropdownMenu,
@@ -21,6 +21,13 @@ import useCreateProjectDialog from "@/hooks/use-create-project-dialog";
 import { ConfirmDialog } from "../resuable/confirm-dialog";
 import useConfirmDialog from "@/hooks/use-confirm-dialog";
 import { Button } from "../ui/button";
+import { useAuthContext } from "@/context/auth-provider";
+import { Permissions } from "@/constant";
+import { toast } from "@/hooks/use-toast";
+import { useState } from "react";
+import useGetProjectInWorkspaceQuery from "@/hooks/api/use-get-projects";
+import { PaginationType } from "@/types/api.type";
+import PermissionsGuard from "../resuable/permission-guard";
 
 export function NavProjects() {
   const navigate = useNavigate();
@@ -31,40 +38,51 @@ export function NavProjects() {
   const { context, open, onOpenDialog, onCloseDialog } = useConfirmDialog();
 
   const workspaceId = useWorkspaceId();
-
+  const { hasPermission } = useAuthContext();
   const { isMobile } = useSidebar();
 
-  const projects = [
-    {
-      id: "pro-383dh",
-      name: "Design Engineering",
-      emoji: "📊",
-      url: `/workspace/${workspaceId}/project/:pro-383dh`,
-    },
-    {
-      id: "p383dh",
-      name: "Sales & Marketing",
-      emoji: "📈",
-      url: `/workspace/${workspaceId}/project/:p383dh`,
-    },
-    {
-      id: "pro-wwhe",
-      name: "Travel",
-      emoji: "✈️",
-      url: `/workspace/${workspaceId}/project/:pro-wwhe`,
-    },
-  ];
+  const [pageNumber] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+  const {data, isPending, isError, isFetching} = useGetProjectInWorkspaceQuery({
+    workspaceId,
+    pageNumber,
+    pageSize,
+  })
 
-  const hasMore = true;
 
-  const handleConfirm = () => {};
+  const projects = data?.projects;
+  const pagination = data?.pagination || ({} as PaginationType);
+  const hasMore = pagination.totalPages > pageNumber;
+  console.log("hasMore:", hasMore);
+  console.log("pagination:", pagination);
+
+  const fetchNextPage = () => {
+    if(!hasMore||isFetching) return;
+    setPageSize((prev) => prev + 5);
+  }
+
+
+  const handleOpenProjectDialog = () => {
+    if (!hasPermission(Permissions.CREATE_PROJECT)) {
+        toast({
+          title: "You do not have permission to create a project",
+          variant: "destructive",
+        });
+        return;
+    }
+    onOpen();
+  };
+
+  const handleConfirm = () => {
+    
+  };
   return (
     <>
       <SidebarGroup className="group-data-[collapsible=icon]:hidden">
         <SidebarGroupLabel className="w-full justify-between pr-0">
           <span>Projects</span>
           <button
-            onClick={onOpen}
+            onClick={handleOpenProjectDialog}
             type="button"
             className="flex size-5 items-center justify-center rounded-full border"
           >
@@ -72,7 +90,9 @@ export function NavProjects() {
           </button>
         </SidebarGroupLabel>
         <SidebarMenu className="h-[320px] scrollbar overflow-y-auto pb-2">
-          {projects?.length === 0 ? (
+          {isError ? <div>Error occured</div> : null}
+          {isPending ? (<Loader className=" w-5 h-5 animate-spin place-self-center" />) : null}
+          {!isPending && projects?.length === 0 ? (
             <div className="pl-3">
               <p className="text-xs text-muted-foreground">
                 There is no projects in this Workspace yet. Projects you create
@@ -89,11 +109,11 @@ export function NavProjects() {
               </Button>
             </div>
           ) : (
-            projects.map((item) => {
-              const projectUrl = item.url;
+            projects?.map((item) => {
+              const projectUrl = `/workspace/${workspaceId}/project/${item._id}`;
 
               return (
-                <SidebarMenuItem key={item.id}>
+                <SidebarMenuItem key={item._id}>
                   <SidebarMenuButton asChild isActive={projectUrl === pathname}>
                     <Link to={projectUrl}>
                       {item.emoji}
@@ -118,14 +138,18 @@ export function NavProjects() {
                         <Folder className="text-muted-foreground" />
                         <span>View Project</span>
                       </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        disabled={false}
-                        onClick={() => onOpenDialog(item)}
+                      <PermissionsGuard
+                        requiredPermission={Permissions.DELETE_PROJECT}
                       >
-                        <Trash2 className="text-muted-foreground" />
-                        <span>Delete Project</span>
-                      </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          disabled={false}
+                          onClick={() => onOpenDialog(item)}
+                        >
+                          <Trash2 className="text-muted-foreground" />
+                          <span>Delete Project</span>
+                        </DropdownMenuItem>
+                      </PermissionsGuard>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </SidebarMenuItem>
@@ -135,9 +159,9 @@ export function NavProjects() {
 
           {hasMore && (
             <SidebarMenuItem>
-              <SidebarMenuButton className="text-sidebar-foreground/70">
+              <SidebarMenuButton className="text-sidebar-foreground/70" onClick={fetchNextPage} disabled={isFetching} >
                 <MoreHorizontal className="text-sidebar-foreground/70" />
-                <span>More</span>
+                <span>{isFetching ? "Loading..." : "More"}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           )}
