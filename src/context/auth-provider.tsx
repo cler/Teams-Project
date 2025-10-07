@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect } from "react";
 import useWorkspaceId from "@/hooks/use-workspace-id";
 import useAuth from "@/hooks/api/use-auth";
-import { UserType, WorkspaceType } from "@/types/api.type";
+import { UserType, WorkspaceType, WorkspaceWithMembersType } from "@/types/api.type";
 import useGetWorkspaceQuery from "@/hooks/api/use-get-workspace";
 import { useNavigate } from "react-router-dom";
+import usePermissions from "@/hooks/use-permissions";
+import { PermissionType } from "@/constant";
 
 // Define the context shape
 type AuthContextType = {
@@ -11,7 +13,8 @@ type AuthContextType = {
   error: unknown
   isLoading: boolean
   isFetched: boolean
-  workspace: WorkspaceType
+  workspace: WorkspaceWithMembersType,
+  hasPermission: (permission:PermissionType) => boolean
   isLoadingWorkspace: boolean
   isFetchedWorkspace: boolean
   errorWorkspace: unknown
@@ -42,7 +45,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     refetch:refetchWorkspace
   } = useGetWorkspaceQuery(workspaceId);
 
-  const workspace = workspaceData?.workspace as WorkspaceType;
+  const workspace = workspaceData?.workspace;
 
   const user = data?.user as UserType;
   useEffect(() => {
@@ -53,6 +56,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [navigate, errorWorkspace]);
 
+  const permissions = usePermissions(user,workspace)
+  
+  const hasPermission = (permission:PermissionType) => {
+    return permissions.includes(permission)
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -62,6 +71,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         isFetched,
         refetch,
         workspace,
+        hasPermission,
         isLoadingWorkspace,
         isFetchedWorkspace,
         errorWorkspace,
