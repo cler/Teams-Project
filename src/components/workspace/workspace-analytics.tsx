@@ -14,26 +14,28 @@ const WorkspaceAnalytics = () => {
     staleTime: 0
   })
 
+  const analytics = data?.analytics 
+
   const workspaceList = [
     {
       id: "total-task",
       title: "Total Task",
-      value: data?.totalTasks || 0,
+      value: analytics?.totalTasks || 0,
     },
     {
       id: "overdue-task",
       title: "Overdue Task",
-      value: data?.overdueTasks || 0,
+      value: analytics?.overdueTasks || 0,
     },
     {
       id: "completed-task",
       title: "Completed Task",
-      value: data?.completedTasks || 0,
+      value: analytics?.completedTasks || 0,
     },
     {
       id: "in-progress-task",
       title: "In Progress Task",
-      value: data?.inProgressTasks || 0,
+      value: analytics?.inProgressTasks || 0,
     }
   ];
 
