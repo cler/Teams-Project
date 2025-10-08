@@ -3,6 +3,7 @@ import MemberModel from "../models/member.model"
 import ProjectModel from "../models/project.model"
 import TaskModel from "../models/task.model"
 import { BadRequestException } from "../utils/appError"
+import { PageType } from "../validation/page.validation"
 
 
 export const createTaskService = async (body:{
@@ -91,7 +92,7 @@ export const getAllTasksService = async (workspaceId:string,  filters: {
   },page:PageType) => {
 
     const query:Record<string,any> = {
-        workspaceId
+        workspace:workspaceId
     }
 
     if(filters.projectId){
@@ -130,8 +131,8 @@ export const getAllTasksService = async (workspaceId:string,  filters: {
           .skip(skip)
           .limit(pageSize)
           .sort({ createdAt: -1 })
-          .populate("assignedTo", "_id name profilePicture -password")
-          .populate("project", "_id emoji name"),
+          .populate("assignedTo", "_id name profilePicture")
+          .populate("projectId", "_id emoji name"),
         TaskModel.countDocuments(query),
       ])
 
