@@ -68,12 +68,12 @@ export const getColumns = (projectId?: string): ColumnDef<TaskType>[] => {
       ? [] // If projectId exists, exclude the "Project" column
       : [
           {
-            accessorKey: "project",
+            accessorKey: "projectId",
             header: ({ column }: { column: Column<TaskType, unknown> }) => (
               <DataTableColumnHeader column={column} title="Project" />
             ),
             cell: ({ row }: { row: Row<TaskType> }) => {
-              const project = row.original.project;
+              const project = row.original.projectId;
 
               if (!project) {
                 return null;

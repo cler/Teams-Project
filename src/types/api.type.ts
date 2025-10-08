@@ -244,7 +244,7 @@ export type TaskType = {
   _id: string;
   title: string;
   description?: string;
-  project?: {
+  projectId?: {
     _id: string;
     emoji: string;
     name: string;
