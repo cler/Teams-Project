@@ -4,8 +4,8 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 const useGetProjectInWorkspaceQuery = ({
     workspaceId,
-    pageSize,
-    pageNumber,
+    pageSize = 10,
+    pageNumber = 1,
     skip = false
 }:AllProjectPayloadType) => {
     const query = useQuery({
