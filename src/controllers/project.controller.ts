@@ -112,9 +112,13 @@ export const getProjectAnalyticsController = asyncHandler(async (req,res)=>{
     const { roleName } = await getMemberRoleByWorkspaceIdService(userId,workspaceId)
     roleGuard(roleName,[Permissions.VIEW_ONLY])
 
-    const projectAnalytics = await getProjectAnalyticsService(projectId,workspaceId)
+    const {
+        project,
+        analytics
+    } = await getProjectAnalyticsService(projectId,workspaceId)
     return res.status(HTTPSTATUS.OK).json({
         message: "Project analytics fetched successfully",
-        projectAnalytics
+        project,
+        analytics
     })
 })

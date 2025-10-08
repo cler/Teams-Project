@@ -115,7 +115,7 @@ export const getProjectAnalyticsService = async (projectId:string,workspaceId:st
     const taskAnalytics = await TaskModel.aggregate([
         {
             $match: {
-                project: new mongoose.Types.ObjectId(projectId),
+                projectId: new mongoose.Types.ObjectId(projectId),
             }
         },
         {
@@ -135,11 +135,18 @@ export const getProjectAnalyticsService = async (projectId:string,workspaceId:st
             }
         }
     ])
+    console.log("taskAnalytics:", taskAnalytics[0]);
+    const _analytics = taskAnalytics[0];
 
+    const analytics = {
+      totalTasks: _analytics.totalTasks[0]?.total || 0,
+      overdueTasks: _analytics.overdueTasks[0]?.total || 0,
+      completedTasks: _analytics.completedTasks[0]?.total || 0,
+    };
 
     return {
         project,
-        taskAnalytics
+        analytics
     }
 
 }
